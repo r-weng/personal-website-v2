@@ -37,7 +37,9 @@ export default function App() {
       <div className="stage" aria-hidden="true">
         <Canvas
           shadows
-          dpr={[1, 2]}
+          // Drawn only when something changes (see scene/redraw.ts). 1.5x is plenty for the soft clay look.
+          frameloop="demand"
+          dpr={[1, 1.5]}
           camera={{ fov: 55, near: 0.05, far: 120, position: [3, 1.65, 3.2] }}
           gl={{ alpha: true, antialias: true }}
           onPointerMissed={(e) => {

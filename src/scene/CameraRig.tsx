@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
 import type { SectionId } from '../content'
 import { prefersReducedMotion, useStore } from '../store'
+import { redraw } from './redraw'
 
 const { ACTION } = CameraControlsImpl
 const UP = new Vector3(0, 1, 0)
@@ -126,6 +127,7 @@ export function CameraRig() {
     } else {
       cam.setViewOffset(w, h, s.x, s.y, w, h)
     }
+    if (s.x !== tx || s.y !== ty) redraw(state)
   })
 
   const lookingAround = !active

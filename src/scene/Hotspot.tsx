@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Html } from '@react-three/drei'
-import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import type { Group } from 'three'
 import { useStore } from '../store'
+import { redraw } from './redraw'
 
 type Props = {
   label: string
@@ -25,8 +26,9 @@ export function Hotspot({ label, labelOffset = [0, 2, 0], position, rotation, on
   const [hovered, setHovered] = useState(false)
   const introDone = useStore((s) => s.introDone)
   const velocity = useRef(0)
+  const invalidate = useThree((s) => s.invalidate)
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const g = ref.current
     if (!g) return
     // Damped spring toward the target scale, so the hover overshoots a little.
@@ -34,9 +36,11 @@ export function Hotspot({ label, labelOffset = [0, 2, 0], position, rotation, on
     const k = 220
     const damping = 14
     const s = g.scale.y
+    if (Math.abs(target - s) < 1e-4 && Math.abs(velocity.current) < 1e-3) return
     velocity.current += (k * (target - s) - damping * velocity.current) * Math.min(dt, 1 / 30)
     const next = s + velocity.current * Math.min(dt, 1 / 30)
     g.scale.set(1 + (next - 1) * 0.6, next, 1 + (next - 1) * 0.6)
+    redraw(state, true)
   })
 
   const over = (e: ThreeEvent<PointerEvent>) => {
@@ -44,10 +48,12 @@ export function Hotspot({ label, labelOffset = [0, 2, 0], position, rotation, on
     if (!introDone) return
     setHovered(true)
     document.body.style.cursor = 'pointer'
+    invalidate()
   }
   const out = () => {
     setHovered(false)
     document.body.style.cursor = ''
+    invalidate()
   }
   const click = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()

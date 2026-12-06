@@ -17,7 +17,7 @@ type BlockProps = {
 export function Block({ size, color, radius = 0.08, position, rotation, castShadow = true }: BlockProps) {
   const r = Math.min(radius, Math.min(...size) / 2 - 0.001)
   return (
-    <RoundedBox args={size} radius={Math.max(r, 0.001)} smoothness={4} position={position} rotation={rotation} castShadow={castShadow} receiveShadow>
+    <RoundedBox args={size} radius={Math.max(r, 0.001)} smoothness={2} position={position} rotation={rotation} castShadow={castShadow} receiveShadow>
       <meshStandardMaterial color={color} roughness={0.85} />
     </RoundedBox>
   )

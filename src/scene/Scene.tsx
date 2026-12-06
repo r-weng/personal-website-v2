@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { SoftShadows } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import { useStore } from '../store'
 import { CameraRig } from './CameraRig'
 import { Room } from './Room'
@@ -6,6 +8,28 @@ import { Sky } from './Sky'
 
 export function Scene() {
   const night = useStore((s) => s.night)
+  const get = useThree((s) => s.get)
+  const invalidate = useThree((s) => s.invalidate)
+
+  useEffect(() => {
+    const { gl, clock } = get()
+    // The room is static, so build the shadow map once; things that move ask for a rebuild (see redraw.ts).
+    gl.shadowMap.autoUpdate = false
+    gl.shadowMap.needsUpdate = true
+    // On demand, the first frame after a pause sees the whole pause as its time step, which would make
+    // animations jump to the end. Cap the step at a 30fps frame.
+    const getDelta = clock.getDelta.bind(clock)
+    clock.getDelta = () => Math.min(getDelta(), 1 / 30)
+    invalidate()
+    return () => {
+      gl.shadowMap.autoUpdate = true
+      clock.getDelta = getDelta
+    }
+  }, [get, invalidate])
+
+  // Night changes colours the renderer doesn't notice on its own (e.g. the sky's uniforms).
+  useEffect(() => invalidate(), [night, invalidate])
+
   return (
     <>
       <SoftShadows size={14} samples={20} focus={0.6} />

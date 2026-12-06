@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Path, Shape, type Group } from 'three'
 import { useStore } from '../store'
 import { Block, ClayCylinder, ClaySphere } from './primitives'
 import { Hotspot } from './Hotspot'
+import { redraw } from './redraw'
 import { clay } from './palette'
 
 /*
@@ -269,6 +270,17 @@ function Door() {
 function Clock() {
   const hour = useRef<Group>(null)
   const minute = useRef<Group>(null)
+  const gl = useThree((s) => s.gl)
+  const invalidate = useThree((s) => s.invalidate)
+
+  // The canvas only draws on demand, so tick once a second (with fresh shadows: the hands cast them).
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      gl.shadowMap.needsUpdate = true
+      invalidate()
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [gl, invalidate])
 
   useFrame(() => {
     const now = new Date()
@@ -321,19 +333,14 @@ function Pet() {
   const ref = useRef<Group>(null)
   const hop = useRef(0)
   const night = useStore((s) => s.night)
+  const invalidate = useThree((s) => s.invalidate)
 
   useFrame((state, dt) => {
     const g = ref.current
-    if (!g) return
-    if (hop.current > 0) {
-      hop.current = Math.max(0, hop.current - dt * 1.6)
-      const t = 1 - hop.current
-      g.position.y = Math.sin(t * Math.PI) * 0.45
-    } else {
-      // Idle breathing
-      g.position.y = 0
-      g.scale.y = 1 + Math.sin(state.clock.elapsedTime * 2.2) * 0.025
-    }
+    if (!g || hop.current <= 0) return
+    hop.current = Math.max(0, hop.current - dt * 1.6)
+    g.position.y = hop.current > 0 ? Math.sin((1 - hop.current) * Math.PI) * 0.45 : 0
+    redraw(state, true)
   })
 
   return (
@@ -347,6 +354,7 @@ function Pet() {
         labelOffset={[0, 0.9, 0]}
         onActivate={() => {
           hop.current = 1
+          invalidate()
         }}
       >
         <group scale={0.8}>
