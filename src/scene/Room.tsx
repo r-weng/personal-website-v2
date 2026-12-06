@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import type { Group } from 'three'
+import { Path, Shape, type Group } from 'three'
 import { useStore } from '../store'
 import { Block, ClayCylinder, ClaySphere } from './primitives'
 import { Hotspot } from './Hotspot'
@@ -37,15 +37,12 @@ function Shell() {
   return (
     <group>
       <Block size={[8.4, 0.5, 8.4]} position={[0, -0.25, 0]} color={clay.floor} radius={0.12} />
-      {/* Back and left walls cast shadows; front, right and ceiling don't, so the sun still reaches in. */}
-      {/* Back wall, built around the window opening so the sky outside shows through. */}
-      <Block size={[1.425, 4.6, 0.3]} position={[-3.4875, 2.3, -4.05]} color={clay.wall} radius={0.01} />
-      <Block size={[5.225, 4.6, 0.3]} position={[1.5875, 2.3, -4.05]} color={clay.wall} radius={0.01} />
-      <Block size={[1.75, 2.075, 0.3]} position={[-1.9, 1.0375, -4.05]} color={clay.wall} radius={0.01} />
-      <Block size={[1.75, 1.175, 0.3]} position={[-1.9, 4.0125, -4.05]} color={clay.wall} radius={0.01} />
-      <Block size={[0.3, 4.6, 8.4]} position={[-4.05, 2.3, 0]} color={clay.wall} radius={0.1} />
-      <Block size={[8.4, 4.6, 0.3]} position={[0, 2.3, 4.05]} color={clay.wall} radius={0.1} castShadow={false} />
-      <Block size={[0.3, 4.6, 8.4]} position={[4.05, 2.3, 0]} color={clay.wall} radius={0.1} castShadow={false} />
+      {/* Back and left walls cast shadows; front, right and ceiling don't, so the sun still reaches in.
+          Walls have square edges: a rounded top edge shows as a curved lip under the ceiling. */}
+      <BackWall />
+      <Block size={[0.3, 4.6, 8.4]} position={[-4.05, 2.3, 0]} color={clay.wall} radius={0.001} />
+      <Block size={[8.4, 4.6, 0.3]} position={[0, 2.3, 4.05]} color={clay.wall} radius={0.001} castShadow={false} />
+      <Block size={[0.3, 4.6, 8.4]} position={[4.05, 2.3, 0]} color={clay.wall} radius={0.001} castShadow={false} />
       <Block size={[8.4, 0.3, 8.4]} position={[0, 4.75, 0]} color={clay.white} radius={0.1} castShadow={false} />
       {/* Baseboards */}
       <Block size={[7.8, 0.22, 0.08]} position={[0, 0.11, -3.88]} color={clay.white} radius={0.03} />
@@ -56,24 +53,63 @@ function Shell() {
   )
 }
 
+/** Window opening in the back wall (world coordinates). Window() is built around this hole. */
+const OPENING = { x0: -2.775, x1: -1.025, y0: 2.075, y1: 3.425 }
+
+/**
+ * Back wall as one solid with the window hole cut through it.
+ * Built from separate blocks, the joins showed as thin lines above and below the window.
+ */
+function BackWall() {
+  const shape = useMemo(() => {
+    const s = new Shape()
+    s.moveTo(-4.2, 0)
+    s.lineTo(4.2, 0)
+    s.lineTo(4.2, 4.6)
+    s.lineTo(-4.2, 4.6)
+    s.closePath()
+    const { x0, x1, y0, y1 } = OPENING
+    const hole = new Path()
+    hole.moveTo(x0, y0)
+    hole.lineTo(x0, y1)
+    hole.lineTo(x1, y1)
+    hole.lineTo(x1, y0)
+    hole.closePath()
+    s.holes.push(hole)
+    return s
+  }, [])
+  return (
+    <mesh position={[0, 0, -4.2]} castShadow receiveShadow>
+      <extrudeGeometry args={[shape, { depth: 0.3, bevelEnabled: false }]} />
+      <meshStandardMaterial color={clay.wall} roughness={0.85} />
+    </mesh>
+  )
+}
+
 function Window() {
   return (
     <group position={[-1.9, 2.75, -3.9]}>
-      {/* Trim around the opening (1.75 x 1.35), on the room side of the wall */}
-      <Block size={[0.175, 1.7, 0.16]} position={[-0.9625, 0, 0]} color={clay.white} radius={0.05} />
-      <Block size={[0.175, 1.7, 0.16]} position={[0.9625, 0, 0]} color={clay.white} radius={0.05} />
-      <Block size={[2.1, 0.175, 0.16]} position={[0, 0.7625, 0]} color={clay.white} radius={0.05} />
-      <Block size={[2.1, 0.175, 0.16]} position={[0, -0.7625, 0]} color={clay.white} radius={0.05} />
+      {/*
+       * The opening is 1.75 x 1.35. No piece shares a surface with the sides of the opening
+       * (shared surfaces flicker as stripes): the trim overlaps the opening slightly, and the sash
+       * and divider run a little way into the wall.
+       */}
+      {/* Trim around the opening, on the room side of the wall. Its bottom edge is sunk into the sill; the
+          horizontal bars are a hair thinner so the bars' faces don't coincide at the corners. */}
+      <Block size={[0.185, 1.73, 0.16]} position={[-0.9575, -0.015, 0]} color={clay.white} radius={0.05} />
+      <Block size={[0.185, 1.73, 0.16]} position={[0.9575, -0.015, 0]} color={clay.white} radius={0.05} />
+      <Block size={[2.1, 0.185, 0.156]} position={[0, 0.7575, 0]} color={clay.white} radius={0.05} />
+      <Block size={[2.1, 0.215, 0.156]} position={[0, -0.7725, 0]} color={clay.white} radius={0.05} />
       {/*
        * Sash, glass and divider sit back in the outer plane of the wall. If they sat on the room side,
        * the side of the opening would cover part of one pane when seen at an angle, so the panes would look uneven.
        */}
       <group position={[0, 0, -0.2]}>
-        <Block size={[0.1, 1.35, 0.1]} position={[-0.825, 0, 0]} color={clay.white} radius={0.03} />
-        <Block size={[0.1, 1.35, 0.1]} position={[0.825, 0, 0]} color={clay.white} radius={0.03} />
-        <Block size={[1.75, 0.1, 0.1]} position={[0, 0.625, 0]} color={clay.white} radius={0.03} />
-        <Block size={[1.75, 0.1, 0.1]} position={[0, -0.625, 0]} color={clay.white} radius={0.03} />
-        <Block size={[0.07, 1.35, 0.08]} position={[0, 0, 0]} color={clay.white} radius={0.02} />
+        <Block size={[0.12, 1.39, 0.1]} position={[-0.835, 0, 0]} color={clay.white} radius={0.03} />
+        <Block size={[0.12, 1.39, 0.1]} position={[0.835, 0, 0]} color={clay.white} radius={0.03} />
+        <Block size={[1.79, 0.12, 0.1]} position={[0, 0.635, 0]} color={clay.white} radius={0.03} />
+        <Block size={[1.79, 0.12, 0.1]} position={[0, -0.635, 0]} color={clay.white} radius={0.03} />
+        <Block size={[0.07, 1.2, 0.08]} position={[0, 0, 0]} color={clay.white} radius={0.02} />
         {/* Faint glass so it still reads as a window */}
         <mesh position={[0, 0, -0.02]}>
           <planeGeometry args={[1.75, 1.35]} />
@@ -123,7 +159,7 @@ function Nightstand() {
           />
         </mesh>
         {/* No lamp shadows: point-light shadows cost 6 extra renders a frame and cast the window sill up the wall. */}
-        {night && <pointLight position={[0, 0.45, 0.1]} color="#FFC98A" intensity={6} distance={6} decay={1.6} />}
+        {night && <pointLight position={[0, 0.45, 0.1]} color="#FFC98A" intensity={6} distance={10} decay={1.2} />}
       </Hotspot>
     </group>
   )
@@ -268,6 +304,7 @@ function Pet() {
   const ref = useRef<Group>(null)
   const hop = useRef(0)
   const [said, setSaid] = useState(false)
+  const night = useStore((s) => s.night)
 
   useFrame((state, dt) => {
     const g = ref.current
@@ -284,36 +321,40 @@ function Pet() {
   })
 
   return (
-    <Hotspot
-      label="???"
-      position={[-0.3, 0.04, -0.1]}
-      rotation={[0, 0.7, 0]}
-      labelOffset={[0, 0.9, 0]}
-      onActivate={() => {
-        hop.current = 1
-        setSaid(true)
-        window.setTimeout(() => setSaid(false), 1600)
-      }}
-    >
-      <group scale={0.8}>
-        <group ref={ref}>
-          <ClaySphere color={clay.bunny} radius={0.3} position={[0, 0.27, 0]} scale={[1, 0.85, 1.2]} />
-          <ClaySphere color={clay.bunny} radius={0.22} position={[0, 0.55, 0.28]} />
-          {[-0.09, 0.09].map((x) => (
-            <group key={x}>
-              <Block size={[0.08, 0.3, 0.05]} position={[x, 0.82, 0.25]} rotation={[0, 0, x * 1.5]} color={clay.bunny} radius={0.025} />
-              <Block size={[0.05, 0.2, 0.02]} position={[x, 0.82, 0.28]} rotation={[0, 0, x * 1.5]} color={clay.peach} radius={0.009} />
-              <ClaySphere color={clay.ink} radius={0.025} position={[x * 0.8, 0.58, 0.48]} />
-            </group>
-          ))}
-          <ClaySphere color={clay.bunnyLight} radius={0.09} position={[0, 0.25, -0.38]} />
+    <>
+      {/* Faint warm fill at night: the lamp is behind the bunny from the spawn point, so its front would go almost black. */}
+      {night && <pointLight position={[0.5, 1.1, 0.8]} color="#FFD9B8" intensity={1.6} distance={2.2} decay={2} />}
+      <Hotspot
+        label="???"
+        position={[-0.3, 0.04, -0.1]}
+        rotation={[0, 0.7, 0]}
+        labelOffset={[0, 0.9, 0]}
+        onActivate={() => {
+          hop.current = 1
+          setSaid(true)
+          window.setTimeout(() => setSaid(false), 1600)
+        }}
+      >
+        <group scale={0.8}>
+          <group ref={ref}>
+            <ClaySphere color={clay.bunny} radius={0.3} position={[0, 0.27, 0]} scale={[1, 0.85, 1.2]} />
+            <ClaySphere color={clay.bunny} radius={0.22} position={[0, 0.55, 0.28]} />
+            {[-0.09, 0.09].map((x) => (
+              <group key={x}>
+                <Block size={[0.08, 0.3, 0.05]} position={[x, 0.82, 0.25]} rotation={[0, 0, x * 1.5]} color={clay.bunny} radius={0.025} />
+                <Block size={[0.05, 0.2, 0.02]} position={[x, 0.82, 0.28]} rotation={[0, 0, x * 1.5]} color={clay.peach} radius={0.009} />
+                <ClaySphere color={clay.ink} radius={0.025} position={[x * 0.8, 0.58, 0.48]} />
+              </group>
+            ))}
+            <ClaySphere color={clay.bunnyLight} radius={0.09} position={[0, 0.25, -0.38]} />
+          </group>
         </group>
-      </group>
-      {said && (
-        <Html position={[0, 0.95, 0]} center style={{ pointerEvents: 'none' }}>
-          <div className="pet-bubble">hi!</div>
-        </Html>
-      )}
-    </Hotspot>
+        {said && (
+          <Html position={[0, 0.95, 0]} center style={{ pointerEvents: 'none' }}>
+            <div className="pet-bubble">hi!</div>
+          </Html>
+        )}
+      </Hotspot>
+    </>
   )
 }

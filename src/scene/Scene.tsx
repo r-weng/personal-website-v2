@@ -15,9 +15,11 @@ export function Scene() {
         intensity={night ? 0.35 : 2.7}
         color={night ? '#9FB4FF' : '#FFF3E4'}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0003}
-        shadow-normalBias={0.015}
+        // A 4096 map keeps shadow edges smooth; at 2048 they stair-step and curved surfaces speckle.
+        shadow-mapSize={[4096, 4096]}
+        // Almost no offset: a larger one lets light leak into inside corners (e.g. inside the bookshelf).
+        shadow-bias={0}
+        shadow-normalBias={0.002}
         shadow-camera-left={-7}
         shadow-camera-right={7}
         shadow-camera-top={7}
