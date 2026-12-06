@@ -13,4 +13,6 @@ export const clay = {
   base: '#E9B494',
   wood: '#E8B98F',
   screen: '#BDE6C9',
+  bunny: '#C9A07E',
+  bunnyLight: '#E6CFB6',
 } as const

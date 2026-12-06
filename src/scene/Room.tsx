@@ -24,11 +24,9 @@ export function Room() {
       <Desk />
       <Bookshelf />
       <PhotoWall />
-      <Racket />
       <Door />
       <Clock />
       <CeilingLight />
-      <Plant position={[3.35, 0, -3.35]} />
       <Rug />
       <Pet />
     </group>
@@ -141,7 +139,7 @@ function Desk() {
       </mesh>
       {night && <pointLight position={[0, 1.95, 0.4]} color={clay.mint} intensity={3} distance={4} decay={1.8} />}
       {/* Keyboard, mug */}
-      <Block size={[0.85, 0.05, 0.3]} position={[-0.1, 1.31, 0.22]} color={clay.white} radius={0.02} />
+      <Block size={[0.85, 0.05, 0.3]} position={[0, 1.31, 0.22]} color={clay.white} radius={0.02} />
       <ClayCylinder color={clay.butter} args={[0.09, 0.09, 0.2]} position={[0.85, 1.38, 0.1]} />
       {/* Chair */}
       <group position={[0, 0, 1.0]}>
@@ -221,7 +219,7 @@ function Door() {
 
 function Clock() {
   return (
-    <group position={[3.86, 3.1, -0.6]} rotation={[0, -Math.PI / 2, 0]}>
+    <group position={[0.15, 3.05, -3.86]}>
       <ClayCylinder color={clay.sky} args={[0.4, 0.4, 0.08]} rotation={[Math.PI / 2, 0, 0]} />
       <mesh position={[0, 0, 0.045]}>
         <circleGeometry args={[0.32, 40]} />
@@ -240,35 +238,6 @@ function CeilingLight() {
       <cylinderGeometry args={[0.5, 0.55, 0.12, 40]} />
       <meshStandardMaterial color={clay.white} emissive={clay.butter} emissiveIntensity={night ? 0 : 0.25} roughness={0.8} />
     </mesh>
-  )
-}
-
-/** Badminton racket on the back wall: one of the "personal extras". */
-function Racket() {
-  return (
-    <group position={[0.1, 2.75, -3.84]} rotation={[0, 0, -0.35]}>
-      <mesh castShadow>
-        <torusGeometry args={[0.3, 0.035, 12, 40]} />
-        <meshStandardMaterial color={clay.peachDeep} roughness={0.85} />
-      </mesh>
-      <mesh scale={[1, 1.25, 1]} position={[0, 0, -0.01]}>
-        <circleGeometry args={[0.27, 32]} />
-        <meshStandardMaterial color={clay.white} roughness={1} transparent opacity={0.6} />
-      </mesh>
-      <ClayCylinder color={clay.ink} args={[0.025, 0.025, 0.45]} position={[0, -0.6, 0]} />
-      <ClayCylinder color={clay.white} args={[0.04, 0.04, 0.22]} position={[0, -0.88, 0]} />
-    </group>
-  )
-}
-
-function Plant({ position }: { position: [number, number, number] }) {
-  return (
-    <group position={position}>
-      <ClayCylinder color={clay.peach} args={[0.28, 0.22, 0.5]} position={[0, 0.25, 0]} />
-      <ClaySphere color={clay.mintDeep} radius={0.32} position={[0, 0.75, 0]} />
-      <ClaySphere color={clay.mintDeep} radius={0.24} position={[0.2, 1.0, 0.05]} />
-      <ClaySphere color={clay.mint} radius={0.2} position={[-0.15, 1.1, -0.05]} />
-    </group>
   )
 }
 
@@ -306,27 +275,29 @@ function Pet() {
       label="???"
       position={[-0.3, 0.04, -0.1]}
       rotation={[0, 0.7, 0]}
-      labelOffset={[0, 1.1, 0]}
+      labelOffset={[0, 0.9, 0]}
       onActivate={() => {
         hop.current = 1
         setSaid(true)
         window.setTimeout(() => setSaid(false), 1600)
       }}
     >
-      <group ref={ref}>
-        <ClaySphere color={clay.white} radius={0.3} position={[0, 0.27, 0]} scale={[1, 0.85, 1.2]} />
-        <ClaySphere color={clay.white} radius={0.22} position={[0, 0.55, 0.28]} />
-        {[-0.09, 0.09].map((x) => (
-          <group key={x}>
-            <Block size={[0.08, 0.3, 0.05]} position={[x, 0.82, 0.25]} rotation={[0, 0, x * 1.5]} color={clay.white} radius={0.025} />
-            <Block size={[0.05, 0.2, 0.02]} position={[x, 0.82, 0.28]} rotation={[0, 0, x * 1.5]} color={clay.peach} radius={0.009} />
-            <ClaySphere color={clay.ink} radius={0.025} position={[x * 0.8, 0.58, 0.48]} />
-          </group>
-        ))}
-        <ClaySphere color={clay.white} radius={0.09} position={[0, 0.25, -0.38]} />
+      <group scale={0.8}>
+        <group ref={ref}>
+          <ClaySphere color={clay.bunny} radius={0.3} position={[0, 0.27, 0]} scale={[1, 0.85, 1.2]} />
+          <ClaySphere color={clay.bunny} radius={0.22} position={[0, 0.55, 0.28]} />
+          {[-0.09, 0.09].map((x) => (
+            <group key={x}>
+              <Block size={[0.08, 0.3, 0.05]} position={[x, 0.82, 0.25]} rotation={[0, 0, x * 1.5]} color={clay.bunny} radius={0.025} />
+              <Block size={[0.05, 0.2, 0.02]} position={[x, 0.82, 0.28]} rotation={[0, 0, x * 1.5]} color={clay.peach} radius={0.009} />
+              <ClaySphere color={clay.ink} radius={0.025} position={[x * 0.8, 0.58, 0.48]} />
+            </group>
+          ))}
+          <ClaySphere color={clay.bunnyLight} radius={0.09} position={[0, 0.25, -0.38]} />
+        </group>
       </group>
       {said && (
-        <Html position={[0, 1.15, 0]} center style={{ pointerEvents: 'none' }}>
+        <Html position={[0, 0.95, 0]} center style={{ pointerEvents: 'none' }}>
           <div className="pet-bubble">hi!</div>
         </Html>
       )}
