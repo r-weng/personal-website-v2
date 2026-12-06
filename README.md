@@ -1,6 +1,4 @@
-# personal-website-v2
-
-Rui Weng's personal site: a 3D clay-style bedroom you can click around in.
+# My personal website
 
 ## Stack
 
