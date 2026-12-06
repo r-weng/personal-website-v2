@@ -38,7 +38,11 @@ function Shell() {
     <group>
       <Block size={[8.4, 0.5, 8.4]} position={[0, -0.25, 0]} color={clay.floor} radius={0.12} />
       {/* Back and left walls cast shadows; front, right and ceiling don't, so the sun still reaches in. */}
-      <Block size={[8.4, 4.6, 0.3]} position={[0, 2.3, -4.05]} color={clay.wall} radius={0.1} />
+      {/* Back wall, built around the window opening so the sky outside shows through. */}
+      <Block size={[1.425, 4.6, 0.3]} position={[-3.4875, 2.3, -4.05]} color={clay.wall} radius={0.01} />
+      <Block size={[5.225, 4.6, 0.3]} position={[1.5875, 2.3, -4.05]} color={clay.wall} radius={0.01} />
+      <Block size={[1.75, 2.075, 0.3]} position={[-1.9, 1.0375, -4.05]} color={clay.wall} radius={0.01} />
+      <Block size={[1.75, 1.175, 0.3]} position={[-1.9, 4.0125, -4.05]} color={clay.wall} radius={0.01} />
       <Block size={[0.3, 4.6, 8.4]} position={[-4.05, 2.3, 0]} color={clay.wall} radius={0.1} />
       <Block size={[8.4, 4.6, 0.3]} position={[0, 2.3, 4.05]} color={clay.wall} radius={0.1} castShadow={false} />
       <Block size={[0.3, 4.6, 8.4]} position={[4.05, 2.3, 0]} color={clay.wall} radius={0.1} castShadow={false} />
@@ -53,22 +57,30 @@ function Shell() {
 }
 
 function Window() {
-  const night = useStore((s) => s.night)
   return (
     <group position={[-1.9, 2.75, -3.9]}>
-      <Block size={[2.1, 1.7, 0.16]} color={clay.white} radius={0.1} />
-      <mesh position={[0, 0, 0.085]}>
-        <planeGeometry args={[1.75, 1.35]} />
-        <meshBasicMaterial color={night ? '#2B3A6B' : '#8CC8F2'} />
-      </mesh>
-      {/* Sun by day, moon by night */}
-      <mesh position={[0.5, 0.33, 0.09]}>
-        <circleGeometry args={[0.18, 32]} />
-        <meshBasicMaterial color={night ? '#F4F1E6' : clay.butter} />
-      </mesh>
-      {!night && <Block size={[0.6, 0.2, 0.02]} position={[-0.4, -0.3, 0.1]} color={clay.white} radius={0.009} />}
-      {/* Mullion and sill */}
-      <Block size={[0.08, 1.35, 0.06]} position={[0, 0, 0.11]} color={clay.white} radius={0.02} />
+      {/* Trim around the opening (1.75 x 1.35), on the room side of the wall */}
+      <Block size={[0.175, 1.7, 0.16]} position={[-0.9625, 0, 0]} color={clay.white} radius={0.05} />
+      <Block size={[0.175, 1.7, 0.16]} position={[0.9625, 0, 0]} color={clay.white} radius={0.05} />
+      <Block size={[2.1, 0.175, 0.16]} position={[0, 0.7625, 0]} color={clay.white} radius={0.05} />
+      <Block size={[2.1, 0.175, 0.16]} position={[0, -0.7625, 0]} color={clay.white} radius={0.05} />
+      {/*
+       * Sash, glass and divider sit back in the outer plane of the wall. If they sat on the room side,
+       * the side of the opening would cover part of one pane when seen at an angle, so the panes would look uneven.
+       */}
+      <group position={[0, 0, -0.2]}>
+        <Block size={[0.1, 1.35, 0.1]} position={[-0.825, 0, 0]} color={clay.white} radius={0.03} />
+        <Block size={[0.1, 1.35, 0.1]} position={[0.825, 0, 0]} color={clay.white} radius={0.03} />
+        <Block size={[1.75, 0.1, 0.1]} position={[0, 0.625, 0]} color={clay.white} radius={0.03} />
+        <Block size={[1.75, 0.1, 0.1]} position={[0, -0.625, 0]} color={clay.white} radius={0.03} />
+        <Block size={[0.07, 1.35, 0.08]} position={[0, 0, 0]} color={clay.white} radius={0.02} />
+        {/* Faint glass so it still reads as a window */}
+        <mesh position={[0, 0, -0.02]}>
+          <planeGeometry args={[1.75, 1.35]} />
+          <meshBasicMaterial color={clay.white} transparent opacity={0.12} depthWrite={false} />
+        </mesh>
+      </group>
+      {/* Sill */}
       <Block size={[2.3, 0.12, 0.35]} position={[0, -0.9, 0.12]} color={clay.white} radius={0.05} />
     </group>
   )
@@ -110,7 +122,8 @@ function Nightstand() {
             emissiveIntensity={night ? 0.9 : 0}
           />
         </mesh>
-        {night && <pointLight position={[0, 0.45, 0.1]} color="#FFC98A" intensity={6} distance={6} decay={1.6} castShadow={false} />}
+        {/* No lamp shadows: point-light shadows cost 6 extra renders a frame and cast the window sill up the wall. */}
+        {night && <pointLight position={[0, 0.45, 0.1]} color="#FFC98A" intensity={6} distance={6} decay={1.6} />}
       </Hotspot>
     </group>
   )
@@ -135,7 +148,7 @@ function Desk() {
       <Block size={[1.3, 0.82, 0.12]} position={[0, 1.95, -0.25]} color={clay.ink} radius={0.08} />
       <mesh position={[0, 1.95, -0.185]}>
         <planeGeometry args={[1.14, 0.66]} />
-        <meshStandardMaterial color={clay.screen} emissive={clay.screen} emissiveIntensity={night ? 0.9 : 0.35} />
+        <meshStandardMaterial color={clay.screen} emissive={clay.screen} emissiveIntensity={night ? 0.55 : 0.35} />
       </mesh>
       {night && <pointLight position={[0, 1.95, 0.4]} color={clay.mint} intensity={3} distance={4} decay={1.8} />}
       {/* Keyboard, mug */}
@@ -212,7 +225,7 @@ function Door() {
       <Block size={[1.15, 2.3, 0.1]} position={[0, 1.15, -0.06]} color={clay.peachDeep} radius={0.05} castShadow={false} />
       <Block size={[0.85, 0.8, 0.03]} position={[0, 1.6, -0.12]} color={clay.peach} radius={0.03} castShadow={false} />
       <Block size={[0.85, 0.6, 0.03]} position={[0, 0.55, -0.12]} color={clay.peach} radius={0.03} castShadow={false} />
-      <ClaySphere color={clay.butter} radius={0.07} position={[0.42, 1.1, -0.16]} />
+      <ClaySphere color={clay.butter} radius={0.07} position={[0.42, 1.1, -0.16]} castShadow={false} />
     </group>
   )
 }

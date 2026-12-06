@@ -10,7 +10,6 @@ export const clay = {
   white: '#FFFFFF',
   wall: '#FFE3D3',
   floor: '#F2C4A6',
-  base: '#E9B494',
   wood: '#E8B98F',
   screen: '#BDE6C9',
   bunny: '#C9A07E',
