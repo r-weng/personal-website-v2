@@ -22,14 +22,14 @@ export const projects: Project[] = [
     github: 'https://github.com/BryanYeeee/TheMindMuseum',
     description:
       'A full-stack, AI-powered 3D museum that transforms PDFs into interactive virtual exhibits, enabling immersive, spatial learning through LLM-generated content and real-time user exploration.',
-    tags: ['Flask', 'ChromaDB', 'Hugging Face', 'Docker'],
+    tags: ['Flask', 'Gemini API', 'ChromaDB', 'Docker'],
   },
   {
     title: 'Rostr',
     github: 'https://github.com/rostr-ftl2025/rostr',
     description:
       'A full-stack fantasy baseball decision-support platform using a custom grading algorithm to evaluate trades, compute pitcher performance scores, and generate optimized pitching order recommendations.',
-    tags: ['Python', 'Flask', 'PostgreSQL', 'Docker'],
+    tags: ['Flask', 'PostgreSQL', 'scikit-learn', 'Docker'],
   },
   {
     title: 'YouLingo',
@@ -37,7 +37,7 @@ export const projects: Project[] = [
     github: 'https://github.com/Cindyzzz616/Mora',
     description:
       'A full-stack web application that enables users to learn languages through personalized YouTube content.',
-    tags: ['Python', 'Flask', 'Firestore', 'Auth0'],
+    tags: ['Flask', 'Firestore', 'OpenAI API', 'YouTube API'],
   },
 ]
 
