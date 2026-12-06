@@ -7,8 +7,10 @@
   --ink-soft: #46506a;
   --link: #3b5b85;
   --accent-text: #b4532a;
-  --card: #ffffff;
   --shadow-chunky: 0 8px 0 rgba(42, 46, 58, 0.08);
+  /* Frosted white shared by everything floating over the scene: nav, hint, panel. */
+  --glass: rgba(255, 255, 255, 0.82);
+  --glass-blur: blur(10px);
   --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
   --font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -55,7 +57,7 @@ a { color: var(--link); }
   position: fixed; z-index: 10; top: 20px; left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: 8px;
   padding: 6px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(10px);
+  background: var(--glass); backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-chunky);
   max-width: calc(100vw - 24px);
 }
@@ -92,7 +94,7 @@ a { color: var(--link); }
 .hint {
   position: fixed; z-index: 5; left: 50%; bottom: 24px;
   transform: translate(-50%, 16px); opacity: 0;
-  background: rgba(255, 255, 255, 0.85); padding: 10px 20px; border-radius: 999px;
+  background: var(--glass); backdrop-filter: var(--glass-blur); padding: 10px 20px; border-radius: 999px;
   font-weight: 700; font-size: 14px; color: var(--ink-soft); text-align: center;
   box-shadow: var(--shadow-chunky); pointer-events: none;
   transition: opacity 0.4s, transform 0.5s var(--spring);
@@ -105,7 +107,8 @@ a { color: var(--link); }
   position: fixed; z-index: 8; top: 88px; right: 24px;
   width: min(440px, calc(100vw - 48px)); max-height: calc(100dvh - 112px);
   display: flex; flex-direction: column;
-  background: var(--card); border-radius: 32px; box-shadow: var(--shadow-chunky), 0 24px 60px rgba(42, 46, 58, 0.12);
+  background: var(--glass); backdrop-filter: var(--glass-blur);
+  border-radius: 32px; box-shadow: var(--shadow-chunky);
   transform: translateX(calc(100% + 40px)) rotate(4deg); opacity: 0;
   transition: transform 0.55s var(--spring), opacity 0.3s;
 }
@@ -117,11 +120,12 @@ a { color: var(--link); }
 .panel-head h2 { font-size: 34px; font-weight: 700; }
 .panel-head h2:focus { outline: none; }
 .panel-close {
-  width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
-  background: var(--sky-light); display: grid; place-items: center;
-  transition: transform 0.25s var(--spring);
+  /* Same button as the nav's icon button. */
+  width: 44px; height: 44px; border-radius: 999px; border: 0; cursor: pointer;
+  background: transparent; color: var(--ink); display: grid; place-items: center;
+  transition: background 0.2s, transform 0.25s var(--spring);
 }
-.panel-close:hover { transform: rotate(90deg) scale(1.08); }
+.panel-close:hover { background: var(--sky-light); transform: translateY(-2px); }
 .panel-body { overflow-y: auto; padding: 8px 28px 28px; }
 
 /* ---------- Section content ---------- */
@@ -138,10 +142,10 @@ a { color: var(--link); }
 .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .tags li { font-size: 12px; font-weight: 700; background: #fff; padding: 3px 10px; border-radius: 999px; color: var(--link); }
 .timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
-.timeline li { border-left: 0; position: relative; padding-left: 22px; display: flex; flex-direction: column; gap: 3px; }
+.timeline li { position: relative; padding-left: 22px; display: flex; flex-direction: column; gap: 3px; }
 .timeline li::before {
   content: ''; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--peach); box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--peach);
+  background: var(--peach); outline: 2px solid var(--peach); outline-offset: 4px;
 }
 .timeline h3 { font-size: 19px; }
 .dates { font-size: 13px; font-weight: 700; color: var(--accent-text); }
