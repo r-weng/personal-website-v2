@@ -8,9 +8,9 @@ import { Hotspot } from './Hotspot'
 import { clay } from './palette'
 
 /*
- * Blockout of the bedroom diorama, built from rounded "clay" primitives.
- * Floor top sits at y = 0. The back wall is at z = -4 and the left wall at x = -4;
- * the room is open toward +x / +z, where the camera looks in from.
+ * Blockout of the bedroom, built from rounded "clay" primitives.
+ * Floor top sits at y = 0, ceiling at y = 4.6. Walls sit at x = ±4 and z = ±4.
+ * The visitor stands inside, near the front-right corner (see CameraRig).
  * Each object gets swapped for a Blender GLB in the modeling phase.
  */
 
@@ -25,6 +25,9 @@ export function Room() {
       <Bookshelf />
       <PhotoWall />
       <Racket />
+      <Door />
+      <Clock />
+      <CeilingLight />
       <Plant position={[3.35, 0, -3.35]} />
       <Rug />
       <Pet />
@@ -35,15 +38,18 @@ export function Room() {
 function Shell() {
   return (
     <group>
-      {/* Floor and diorama base */}
       <Block size={[8.4, 0.5, 8.4]} position={[0, -0.25, 0]} color={clay.floor} radius={0.12} />
-      <Block size={[8.6, 0.5, 8.6]} position={[0, -0.7, 0]} color={clay.base} radius={0.2} />
-      {/* Walls */}
+      {/* Back and left walls cast shadows; front, right and ceiling don't, so the sun still reaches in. */}
       <Block size={[8.4, 4.6, 0.3]} position={[0, 2.3, -4.05]} color={clay.wall} radius={0.1} />
       <Block size={[0.3, 4.6, 8.4]} position={[-4.05, 2.3, 0]} color={clay.wall} radius={0.1} />
+      <Block size={[8.4, 4.6, 0.3]} position={[0, 2.3, 4.05]} color={clay.wall} radius={0.1} castShadow={false} />
+      <Block size={[0.3, 4.6, 8.4]} position={[4.05, 2.3, 0]} color={clay.wall} radius={0.1} castShadow={false} />
+      <Block size={[8.4, 0.3, 8.4]} position={[0, 4.75, 0]} color={clay.white} radius={0.1} castShadow={false} />
       {/* Baseboards */}
-      <Block size={[8.1, 0.22, 0.08]} position={[0.15, 0.11, -3.88]} color={clay.white} radius={0.03} />
-      <Block size={[0.08, 0.22, 8.1]} position={[-3.88, 0.11, 0.15]} color={clay.white} radius={0.03} />
+      <Block size={[7.8, 0.22, 0.08]} position={[0, 0.11, -3.88]} color={clay.white} radius={0.03} />
+      <Block size={[0.08, 0.22, 7.8]} position={[-3.88, 0.11, 0]} color={clay.white} radius={0.03} />
+      <Block size={[7.8, 0.22, 0.08]} position={[0, 0.11, 3.88]} color={clay.white} radius={0.03} castShadow={false} />
+      <Block size={[0.08, 0.22, 7.8]} position={[3.88, 0.11, 0]} color={clay.white} radius={0.03} castShadow={false} />
     </group>
   )
 }
@@ -200,6 +206,43 @@ function PhotoWall() {
   )
 }
 
+/** Bedroom door on the front wall, behind where the visitor starts. */
+function Door() {
+  return (
+    <group position={[-1.6, 0, 3.9]}>
+      <Block size={[1.4, 2.5, 0.06]} position={[0, 1.25, -0.01]} color={clay.white} radius={0.03} castShadow={false} />
+      <Block size={[1.15, 2.3, 0.1]} position={[0, 1.15, -0.06]} color={clay.peachDeep} radius={0.05} castShadow={false} />
+      <Block size={[0.85, 0.8, 0.03]} position={[0, 1.6, -0.12]} color={clay.peach} radius={0.03} castShadow={false} />
+      <Block size={[0.85, 0.6, 0.03]} position={[0, 0.55, -0.12]} color={clay.peach} radius={0.03} castShadow={false} />
+      <ClaySphere color={clay.butter} radius={0.07} position={[0.42, 1.1, -0.16]} />
+    </group>
+  )
+}
+
+function Clock() {
+  return (
+    <group position={[3.86, 3.1, -0.6]} rotation={[0, -Math.PI / 2, 0]}>
+      <ClayCylinder color={clay.sky} args={[0.4, 0.4, 0.08]} rotation={[Math.PI / 2, 0, 0]} />
+      <mesh position={[0, 0, 0.045]}>
+        <circleGeometry args={[0.32, 40]} />
+        <meshStandardMaterial color={clay.white} roughness={0.9} />
+      </mesh>
+      <Block size={[0.04, 0.22, 0.02]} position={[0, 0.1, 0.06]} color={clay.ink} radius={0.009} />
+      <Block size={[0.16, 0.04, 0.02]} position={[0.07, 0, 0.06]} color={clay.ink} radius={0.009} />
+    </group>
+  )
+}
+
+function CeilingLight() {
+  const night = useStore((s) => s.night)
+  return (
+    <mesh position={[0, 4.56, 0]}>
+      <cylinderGeometry args={[0.5, 0.55, 0.12, 40]} />
+      <meshStandardMaterial color={clay.white} emissive={clay.butter} emissiveIntensity={night ? 0 : 0.25} roughness={0.8} />
+    </mesh>
+  )
+}
+
 /** Badminton racket on the back wall: one of the "personal extras". */
 function Racket() {
   return (
@@ -231,7 +274,7 @@ function Plant({ position }: { position: [number, number, number] }) {
 
 function Rug() {
   return (
-    <mesh position={[0.6, 0.02, 0.6]} scale={[1, 1, 0.72]} receiveShadow>
+    <mesh position={[0, 0.02, 0]} scale={[1, 1, 0.72]} receiveShadow>
       <cylinderGeometry args={[1.7, 1.7, 0.04, 48]} />
       <meshStandardMaterial color={clay.mint} roughness={1} />
     </mesh>
@@ -261,7 +304,7 @@ function Pet() {
   return (
     <Hotspot
       label="???"
-      position={[0.9, 0.04, 1.0]}
+      position={[-0.3, 0.04, -0.1]}
       rotation={[0, 0.7, 0]}
       labelOffset={[0, 1.1, 0]}
       onActivate={() => {

@@ -40,7 +40,7 @@ export function Panel() {
               </svg>
             </button>
           </div>
-          <div className="panel-body">
+          <div className="panel-body" key={shown}>
             <SectionBody id={shown} />
           </div>
         </>

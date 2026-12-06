@@ -1,33 +1,50 @@
 import { useEffect, useRef } from 'react'
-import { CameraControls } from '@react-three/drei'
-import { useThree } from '@react-three/fiber'
+import { CameraControls, CameraControlsImpl } from '@react-three/drei'
+import { useFrame, useThree } from '@react-three/fiber'
+import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
 import type { SectionId } from '../content'
 import { prefersReducedMotion, useStore } from '../store'
 
-type View = { pos: [number, number, number]; target: [number, number, number] }
+const { ACTION } = CameraControlsImpl
 
-const OVERVIEW: View = { pos: [10, 7.6, 10], target: [-0.2, 1.1, -0.4] }
-const INTRO_START: View = { pos: [24, 17, 24], target: [-0.2, 1.4, -0.4] }
+type Vec3 = [number, number, number]
+type View = { pos: Vec3; target: Vec3 }
+
+/** Where the visitor stands: eye height, near the front-right corner. */
+const EYE = new Vector3(3.0, 1.65, 3.2)
+/** Default gaze: across the room toward the bed and window. */
+const GAZE = new Vector3(-0.8, 1.2, -2.2)
+/** Intro starts looking down at the floor, then lifts to the default gaze. */
+const INTRO_GAZE = new Vector3(-0.5, -2.5, -0.5)
 
 const VIEWS: Record<SectionId, View> = {
-  about: { pos: [1.6, 4.2, 3.8], target: [-2.5, 1.0, -2.3] },
-  projects: { pos: [3.0, 3.0, 2.8], target: [1.8, 1.7, -3.3] },
-  experience: { pos: [2.2, 2.8, 3.4], target: [-3.5, 1.4, 1.2] },
-  contact: { pos: [1.4, 3.2, 0.6], target: [-3.8, 2.8, -1.95] },
+  about: { pos: [0.2, 3.1, 1.7], target: [-2.5, 1.0, -2.3] },
+  projects: { pos: [2.6, 2.55, 0.7], target: [1.8, 1.7, -3.3] },
+  experience: { pos: [0.2, 2.3, 2.6], target: [-3.5, 1.4, 1.2] },
+  contact: { pos: [-0.4, 3.05, -0.3], target: [-3.8, 2.8, -1.95] },
 }
 
-const isNarrow = () => window.matchMedia('(max-width: 760px)').matches
+/** Matches the CSS breakpoint where the panel becomes a bottom sheet. */
+const NARROW = 760
 
-/** Pull the camera back on tall/narrow screens so the whole room still fits across. */
-const fitFactor = (aspect: number) => Math.min(2.3, Math.max(1, 1.4 / aspect))
+/**
+ * First-person look: orbit around a target at the eye, with the camera a hair behind it.
+ * Rotating then turns the head in place instead of circling the room.
+ */
+function firstPerson(gaze: Vector3): View {
+  const dir = gaze.clone().sub(EYE).normalize()
+  const pos = EYE.clone().addScaledVector(dir, -0.01)
+  return { pos: pos.toArray() as Vec3, target: EYE.toArray() as Vec3 }
+}
 
-function fitted(view: View, factor: number): View {
-  const pos = view.pos.map((p, i) => view.target[i] + (p - view.target[i]) * factor) as View['pos']
-  return { pos, target: view.target }
+/** Vertical FOV that keeps about 70° visible across, within sane limits. */
+function fovFor(aspect: number) {
+  const v = 2 * Math.atan(Math.tan(MathUtils.degToRad(35)) / aspect)
+  return MathUtils.clamp(MathUtils.radToDeg(v), 50, 85)
 }
 
 /**
- * Owns the camera: intro fly-in, limited orbit in overview,
+ * Owns the camera: stand-in-the-room intro, look-around while idle,
  * and a fly-to for whichever section is open.
  */
 export function CameraRig() {
@@ -35,54 +52,75 @@ export function CameraRig() {
   const active = useStore((s) => s.active)
   const introDone = useStore((s) => s.introDone)
   const finishIntro = useStore((s) => s.finishIntro)
+  const get = useThree((s) => s.get)
   const size = useThree((s) => s.size)
-  const factor = fitFactor(size.width / size.height)
 
-  // Intro: start far away, then glide into the overview.
+  // Widen the lens on narrow screens instead of moving the camera (walls are in the way).
+  useEffect(() => {
+    const { camera } = get()
+    if (!(camera instanceof PerspectiveCamera)) return
+    camera.fov = fovFor(size.width / size.height)
+    camera.updateProjectionMatrix()
+  }, [get, size.width, size.height])
+
+  // Intro: stand at the eye point looking down, then look up into the room.
   useEffect(() => {
     const c = ref.current
     if (!c) return
     const animate = !prefersReducedMotion()
-    c.smoothTime = 0.6
-    const f = fitFactor(window.innerWidth / window.innerHeight)
-    const start = fitted(INTRO_START, f)
-    const end = fitted(OVERVIEW, f)
+    const start = firstPerson(INTRO_GAZE)
+    const end = firstPerson(GAZE)
+    c.smoothTime = 0.9
     c.setLookAt(...start.pos, ...start.target, false)
-    const p = c.setLookAt(...end.pos, ...end.target, animate)
-    p.then(finishIntro)
+    c.setLookAt(...end.pos, ...end.target, animate).then(finishIntro)
   }, [finishIntro])
 
-  // Fly to the open section; leave room for the panel beside or below it.
+  // Fly to the open section, or back to the eye point.
   useEffect(() => {
     const c = ref.current
     if (!c || !introDone) return
-    const animate = !prefersReducedMotion()
-    // Section views only need a little extra room on narrow screens.
-    const view = active ? fitted(VIEWS[active], Math.min(factor, 1.5)) : fitted(OVERVIEW, factor)
+    const view = active ? VIEWS[active] : firstPerson(GAZE)
     c.smoothTime = 0.45
-    c.setLookAt(...view.pos, ...view.target, animate)
-    if (active) {
-      if (isNarrow()) c.setFocalOffset(0, -0.9, 0, animate)
-      else c.setFocalOffset(1.15, 0, 0, animate)
-    } else {
-      c.setFocalOffset(0, 0, 0, animate)
-    }
-  }, [active, introDone, factor])
+    c.setLookAt(...view.pos, ...view.target, !prefersReducedMotion())
+  }, [active, introDone])
 
-  const overview = !active
+  // While a panel is open, slide the rendered image so the object isn't hidden behind it:
+  // left of the side panel on desktop, above the bottom sheet on phones.
+  const shift = useRef({ x: 0, y: 0 })
+  useFrame((state, dt) => {
+    const cam = state.camera
+    if (!(cam instanceof PerspectiveCamera)) return
+    const { width: w, height: h } = state.size
+    const narrow = w <= NARROW
+    const tx = active && !narrow ? Math.min(232, w * 0.2) : 0
+    const ty = active && narrow ? h * 0.24 : 0
+    const s = shift.current
+    const k = prefersReducedMotion() ? 1 : 1 - Math.exp(-dt * 6)
+    s.x += (tx - s.x) * k
+    s.y += (ty - s.y) * k
+    if (Math.abs(tx - s.x) < 0.5) s.x = tx
+    if (Math.abs(ty - s.y) < 0.5) s.y = ty
+    if (s.x === 0 && s.y === 0) {
+      if (cam.view?.enabled) cam.clearViewOffset()
+    } else {
+      cam.setViewOffset(w, h, s.x, s.y, w, h)
+    }
+  })
+
+  const lookingAround = !active
   return (
     <CameraControls
       ref={ref}
       makeDefault
-      enabled={introDone && overview}
-      minPolarAngle={overview ? 0.55 : 0}
-      maxPolarAngle={overview ? 1.25 : Math.PI}
-      minAzimuthAngle={overview ? 0.2 : -Infinity}
-      maxAzimuthAngle={overview ? 1.37 : Infinity}
-      minDistance={overview ? 9 * factor : 0.5}
-      maxDistance={overview ? 22 * factor : 60}
-      dollySpeed={0.4}
-      truckSpeed={0}
+      enabled={introDone && lookingAround}
+      // Slow, "grab the room" drag: drag right to look left, like Street View.
+      azimuthRotateSpeed={-0.22}
+      polarRotateSpeed={-0.22}
+      // Look down ~50°, up ~35°. (The camera sits behind the target, so "down" is a smaller polar angle.)
+      minPolarAngle={lookingAround ? Math.PI / 2 - 0.9 : 0}
+      maxPolarAngle={lookingAround ? Math.PI / 2 + 0.6 : Math.PI}
+      mouseButtons={{ left: ACTION.ROTATE, middle: ACTION.NONE, right: ACTION.NONE, wheel: ACTION.NONE }}
+      touches={{ one: ACTION.TOUCH_ROTATE, two: ACTION.NONE, three: ACTION.NONE }}
     />
   )
 }

@@ -39,7 +39,7 @@ export default function App() {
         <Canvas
           shadows
           dpr={[1, 2]}
-          camera={{ fov: 32, near: 0.1, far: 250, position: [24, 17, 24] }}
+          camera={{ fov: 55, near: 0.05, far: 50, position: [3, 1.65, 3.2] }}
           gl={{ alpha: true, antialias: true }}
           onPointerMissed={(e) => {
             if (e.type === 'click') close()
