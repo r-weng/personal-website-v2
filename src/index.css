@@ -156,9 +156,14 @@ a { color: var(--link); }
 .tags li { font-size: 12px; font-weight: 700; background: #fff; padding: 3px 10px; border-radius: 999px; color: var(--link); }
 .timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
 .timeline li { position: relative; padding-left: 22px; display: flex; flex-direction: column; gap: 3px; }
+/* A dot per role, joined by a line running down to the next one. */
 .timeline li::before {
-  content: ''; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--peach); outline: 2px solid var(--peach); outline-offset: 4px;
+  content: ''; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--peach);
+}
+.timeline li:not(:last-child)::after {
+  content: ''; position: absolute; left: 5px; top: 21px; bottom: -18px; width: 2px; border-radius: 1px;
+  background: var(--peach);
 }
 .timeline h3 { font-size: 19px; }
 .dates { font-size: 13px; font-weight: 700; color: var(--accent-text); }
@@ -171,15 +176,6 @@ a { color: var(--link); }
   transition: transform 0.25s var(--spring);
 }
 .icon-link:hover { transform: translateY(-3px); }
-
-/* ---------- Loader ---------- */
-.loader {
-  position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; text-align: center; gap: 6px;
-  background: var(--sky); transition: opacity 0.7s ease;
-}
-.loader.is-done { opacity: 0; pointer-events: none; }
-.loader-title { font-family: var(--font-display); font-weight: 700; font-size: 44px; color: #fff; }
-.loader-progress { font-weight: 700; color: var(--link); }
 
 /* ---------- No-WebGL fallback ---------- */
 .fallback { max-width: 720px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; gap: 32px; }

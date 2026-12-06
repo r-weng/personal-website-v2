@@ -5,7 +5,7 @@ export function Hint() {
   const introDone = useStore((s) => s.introDone)
   return (
     <p className={`hint${introDone && !active ? ' is-visible' : ''}`}>
-      Click things in my room to learn about me · drag to look around
+      Click on objects around my room to learn about me. Drag to look around.
     </p>
   )
 }

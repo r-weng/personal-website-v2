@@ -5,7 +5,6 @@ import { useStore } from './store'
 import { Nav } from './ui/Nav'
 import { Panel } from './ui/Panel'
 import { Hint } from './ui/Hint'
-import { Loader } from './ui/Loader'
 import { Fallback } from './ui/Fallback'
 
 function hasWebGL() {
@@ -34,7 +33,7 @@ export default function App() {
 
   return (
     <div className={`app${night ? ' is-night' : ''}`}>
-      <h1 className="sr-only">Rui Weng — personal website</h1>
+      <h1 className="sr-only">Rui Weng's personal website</h1>
       <div className="stage" aria-hidden="true">
         <Canvas
           shadows
@@ -53,7 +52,6 @@ export default function App() {
       <Nav />
       <Hint />
       <Panel />
-      <Loader />
     </div>
   )
 }

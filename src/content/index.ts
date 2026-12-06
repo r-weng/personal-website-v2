@@ -54,7 +54,7 @@ export const experience: Role[] = [
     dates: 'Sep 2026 – Present',
     org: 'CIBC',
     title: 'Software Developer Intern',
-    description: 'Enterprise Payments Technology, EDIx (Electronic Data Interchange).',
+    description: 'Enterprise Payments Technology, EDIx (Electronic Data Interchange)',
   },
   {
     dates: 'May 2026 – Aug 2026',
@@ -68,7 +68,7 @@ export const experience: Role[] = [
     org: 'University of Toronto',
     title: 'Software Developer',
     description:
-      'Maintained Courseography, an interactive course planning and prerequisite visualization tool used by 3900+ students. Supervised by Professor David Liu.',
+      'Maintained Courseography, an interactive course planning and prerequisite visualization tool used by 1,600+ students. Supervised by Professor David Liu.',
   },
 ]
 
