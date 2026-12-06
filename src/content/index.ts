@@ -1,10 +1,10 @@
 export type SectionId = 'about' | 'projects' | 'experience' | 'contact'
 
-export const sections: { id: SectionId; label: string; object: string }[] = [
-  { id: 'about', label: 'About', object: 'Bed' },
-  { id: 'projects', label: 'Projects', object: 'Desk' },
-  { id: 'experience', label: 'Experience', object: 'Bookshelf' },
-  { id: 'contact', label: 'Contact', object: 'Photo wall' },
+export const sections: { id: SectionId; label: string }[] = [
+  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
 ]
 
 export const about = {
@@ -15,7 +15,7 @@ export const about = {
   ],
 }
 
-export type Project = { title: string; badge?: string; description: string; tags: string[] }
+type Project = { title: string; badge?: string; description: string; tags: string[] }
 
 export const projects: Project[] = [
   {
@@ -39,7 +39,7 @@ export const projects: Project[] = [
   },
 ]
 
-export type Role = { dates: string; org: string; title: string; description: string }
+type Role = { dates: string; org: string; title: string; description: string }
 
 export const experience: Role[] = [
   {
