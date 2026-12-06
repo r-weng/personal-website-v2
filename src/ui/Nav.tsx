@@ -10,9 +10,6 @@ export function Nav() {
 
   return (
     <header className="nav">
-      <button className="nav-logo" onClick={close} aria-label="Back to the whole room">
-        rui
-      </button>
       <nav aria-label="Sections">
         <ul className="nav-links">
           {sections.map((s) => (
