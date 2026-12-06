@@ -1,5 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
-import { Html } from '@react-three/drei'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Path, Shape, type Group } from 'three'
 import { useStore } from '../store'
@@ -126,7 +125,7 @@ function Bed() {
   const open = useStore((s) => s.open)
   const active = useStore((s) => s.active)
   return (
-    <Hotspot label="About me" position={[-2.65, 0, -2.4]} labelOffset={[0, 1.7, 0]} onActivate={() => open('about')} isActive={active === 'about'}>
+    <Hotspot label="About" position={[-2.65, 0, -2.4]} labelOffset={[0, 1.7, 0]} onActivate={() => open('about')} isActive={active === 'about'}>
       <Block size={[2.0, 0.45, 3.0]} position={[0, 0.33, 0]} color={clay.white} radius={0.12} />
       <Block size={[2.1, 1.25, 0.25]} position={[0, 0.72, -1.42]} color={clay.peachDeep} radius={0.12} />
       <Block size={[1.9, 0.3, 2.85]} position={[0, 0.7, 0.02]} color={clay.sky} radius={0.14} />
@@ -242,7 +241,7 @@ function PhotoWall() {
     { y: 3.05, z: -1.2, tilt: 0.04, color: clay.mint },
   ]
   return (
-    <Hotspot label="Say hi" position={[-3.86, 0, 0]} labelOffset={[0.4, 3.7, -1.95]} onActivate={() => open('contact')} isActive={active === 'contact'}>
+    <Hotspot label="Contact" position={[-3.86, 0, 0]} labelOffset={[0.4, 3.7, -1.95]} onActivate={() => open('contact')} isActive={active === 'contact'}>
       {frames.map((f) => (
         <group key={f.z} position={[0, f.y, f.z]} rotation={[f.tilt, 0, 0]}>
           <Block size={[0.06, 0.72, 0.62]} color={clay.white} radius={0.025} />
@@ -266,7 +265,20 @@ function Door() {
   )
 }
 
+/** Wall clock whose hands show the visitor's local time. */
 function Clock() {
+  const hour = useRef<Group>(null)
+  const minute = useRef<Group>(null)
+
+  useFrame(() => {
+    const now = new Date()
+    const m = now.getMinutes() + now.getSeconds() / 60
+    const h = (now.getHours() % 12) + m / 60
+    // The face looks toward +z, so clockwise is a negative turn about z.
+    if (hour.current) hour.current.rotation.z = -(h / 12) * Math.PI * 2
+    if (minute.current) minute.current.rotation.z = -(m / 60) * Math.PI * 2
+  })
+
   return (
     <group position={[0.15, 3.05, -3.86]}>
       <ClayCylinder color={clay.sky} args={[0.4, 0.4, 0.08]} rotation={[Math.PI / 2, 0, 0]} />
@@ -274,8 +286,13 @@ function Clock() {
         <circleGeometry args={[0.32, 40]} />
         <meshStandardMaterial color={clay.white} roughness={0.9} />
       </mesh>
-      <Block size={[0.04, 0.22, 0.02]} position={[0, 0.1, 0.06]} color={clay.ink} radius={0.009} />
-      <Block size={[0.16, 0.04, 0.02]} position={[0.07, 0, 0.06]} color={clay.ink} radius={0.009} />
+      {/* Each hand pivots at the centre and points up (12 o'clock) before turning. */}
+      <group ref={minute} position={[0, 0, 0.06]}>
+        <Block size={[0.04, 0.24, 0.02]} position={[0, 0.1, 0]} color={clay.ink} radius={0.009} />
+      </group>
+      <group ref={hour} position={[0, 0, 0.065]}>
+        <Block size={[0.045, 0.17, 0.02]} position={[0, 0.065, 0]} color={clay.ink} radius={0.009} />
+      </group>
     </group>
   )
 }
@@ -303,7 +320,6 @@ function Rug() {
 function Pet() {
   const ref = useRef<Group>(null)
   const hop = useRef(0)
-  const [said, setSaid] = useState(false)
   const night = useStore((s) => s.night)
 
   useFrame((state, dt) => {
@@ -325,14 +341,12 @@ function Pet() {
       {/* Faint warm fill at night: the lamp is behind the bunny from the spawn point, so its front would go almost black. */}
       {night && <pointLight position={[0.5, 1.1, 0.8]} color="#FFD9B8" intensity={1.6} distance={2.2} decay={2} />}
       <Hotspot
-        label="???"
+        label="Louis"
         position={[-0.3, 0.04, -0.1]}
         rotation={[0, 0.7, 0]}
         labelOffset={[0, 0.9, 0]}
         onActivate={() => {
           hop.current = 1
-          setSaid(true)
-          window.setTimeout(() => setSaid(false), 1600)
         }}
       >
         <group scale={0.8}>
@@ -349,11 +363,6 @@ function Pet() {
             <ClaySphere color={clay.bunnyLight} radius={0.09} position={[0, 0.25, -0.38]} />
           </group>
         </group>
-        {said && (
-          <Html position={[0, 0.95, 0]} center style={{ pointerEvents: 'none' }}>
-            <div className="pet-bubble">hi!</div>
-          </Html>
-        )}
       </Hotspot>
     </>
   )
